@@ -1,0 +1,41 @@
+Is, Has
+
+When we say 
+
+- Virtus is a Car
+ It means Virtus contains properties of Car, so virtus inherits properties of a Car
+ In short, is means inherited from someone
+
+- 
+
+
+
+Interview-level understanding
+
+This is:
+
+👉 Runtime Polymorphism (Dynamic Method Dispatch)
+
+Even more interesting case:
+
+Calculator obj = new AdvancedCalculator();
+System.out.println(obj.add(5, 5));
+
+👉 Output will STILL be:
+
+25
+Why?
+
+Because:
+
+Reference type → Calculator
+Object type → AdvancedCalculator
+JVM uses object type at runtime
+
+there is a method named super(), which is there in every class's constructor
+which calls it's parent class constructor.
+
+In java every class has by default child of Object class, even if you extend it or not.
+
+there is another method named this() which calls constructor of it's own class if required.
+

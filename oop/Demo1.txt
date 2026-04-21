@@ -1,0 +1,75 @@
+Constructor is called every time a new object is declared.
+
+can class be static
+Short answer: **yes, but not always.**
+
+### ✅ Where `static class` is allowed
+
+In Java, a class can be `static` **only when it is a nested class** (a class inside another class).
+
+```java
+class Outer {
+
+    static class Inner {
+        void show() {
+            System.out.println("Static nested class");
+        }
+    }
+}
+```
+
+You can use it like this:
+
+```java
+Outer.Inner obj = new Outer.Inner();
+obj.show();
+```
+
+👉 No need to create an `Outer` object — that’s the key benefit.
+
+---
+
+### ❌ Where `static class` is NOT allowed
+
+You **cannot** make a top-level class static:
+
+```java
+// ❌ INVALID
+static class Demo {
+}
+```
+
+This will give a compile-time error.
+
+---
+
+### 🔥 Why?
+
+* `static` means “belongs to the class, not instance”
+* Top-level classes already behave that way → so `static` would be meaningless
+* But nested classes can be either:
+
+  * **non-static (inner class)** → needs outer object
+  * **static (nested class)** → independent of outer object
+
+---
+
+### 🧠 Quick Comparison
+
+| Type                | Needs Outer Object | Can be static |
+| ------------------- | ------------------ | ------------- |
+| Top-level class     | ❌ No               | ❌ No          |
+| Inner class         | ✅ Yes              | ❌ No          |
+| Static nested class | ❌ No               | ✅ Yes         |
+
+---
+
+If you want, I can show **memory diagram / real use-case (very important for interviews)** — that makes it crystal clear.
+
+
+If you dont instantiate the objecct in any where in your code their class will not be loaded, regardless of class defination.
+
+But if you really want to load the class even though you dont use the class to make the object, you can.
+By, Class.forName("requiredClassName");
+
+There is a class in java.lang named as "Class", which uses System Class loader to load your required class provided in arguments.

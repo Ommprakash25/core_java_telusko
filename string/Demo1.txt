@@ -1,0 +1,416 @@
+hashCode()
+
+Let’s literally “see” how memory looks inside a HashMap.
+
+🔹 Step 1: HashMap internal array
+
+When you create:
+
+HashMap<String, Integer> map = new HashMap<>();
+
+👉 Internally:
+
+table (array)
+
+index →   0     1     2     3     4  ...  15
+          -     -     -     -     -       -
+
+Each slot = bucket
+
+🔹 Step 2: Insert first value
+map.put("apple", 10);
+What happens:
+"apple".hashCode() → some number
+index = hash % 16 → say 10
+Memory now:
+index →   0     1     2     3     4  ... 10 ... 15
+          -     -     -     -     -      ↓
+                                       [Node]
+                                       key="apple"
+                                       value=10
+                                       next=null
+🔹 Step 3: Collision happens
+map.put("apply", 20);
+
+Assume:
+
+"apply".hashCode() % 16 = 10
+
+👉 Same bucket = collision
+
+Memory now:
+index →   10
+
+          [Node]
+          key="apple"
+          value=10
+          next ─────► [Node]
+                      key="apply"
+                      value=20
+                      next=null
+
+👉 This is a Linked List inside one bucket
+
+🔹 Step 4: Add one more
+map.put("ape", 30);
+Memory:
+index →   10
+
+[apple,10] → [apply,20] → [ape,30] → null
+🔹 Step 5: GET operation
+map.get("apply");
+What JVM does:
+Go to bucket 10
+Traverse:
+Step 1: "apple".equals("apply") → ❌
+Step 2: "apply".equals("apply") → ✅
+
+👉 Return 20
+
+🔥 Full Visual Summary
+HashMap (table)
+
+index 0   → null
+index 1   → null
+...
+index 10  → [apple,10] → [apply,20] → [ape,30]
+...
+index 15  → null
+🔹 Important Internal Node Structure
+class Node<K,V> {
+    int hash;
+    K key;
+    V value;
+    Node<K,V> next; // 🔥 chain
+}
+
+👉 That next is the whole reason multiple values fit
+
+🔹 Java 8 Optimization (Interview Gold)
+
+If bucket gets too crowded:
+
+[apple] → [apply] → [ape] → [april] → [apex] ...
+
+👉 Converts to:
+
+        [apply]
+        /     \
+   [apple]   [april]
+      \        /
+      [ape]  [apex]
+
+👉 Red-Black Tree (O(log n))
+
+🔹 Final Mental Model
+
+Think:
+
+Array = city
+Bucket = building
+Nodes = people inside building
+
+👉 Many people can live in same building
+
+🔥 Ultimate takeaway
+
+HashMap is Array + LinkedList (or Tree)
+
+hashCode() → finds bucket
+equals() → finds exact node inside bucket
+
+Short answer: **No, `String` in Java is NOT mutable — it is immutable.**
+
+Let’s break your confusion properly 👇
+
+---
+
+## 🔹 1. What does *immutable* mean?
+
+An object is **immutable** if its value **cannot be changed after creation**.
+
+For example:
+
+```java
+String str = "Omm";
+str = "om";
+```
+
+You might think you're modifying `"Omm"` → `"om"` ❌
+But actually:
+
+👉 `"Omm"` stays unchanged in memory
+👉 A **new object `"om"` is created**
+👉 `str` now points to the new object
+
+---
+
+## 🔹 2. Your main doubt:
+
+> *"If string is an object then how do we create a reference variable without using new keyword?"*
+
+Great question — this is where Java is special.
+
+### There are **2 ways to create String objects**
+
+### ✅ Way 1: String Literal (without `new`)
+
+```java
+String str1 = "Omm";
+```
+
+* Stored in a special memory area called **String Pool**
+* JVM optimizes memory by reusing same values
+
+---
+
+### ✅ Way 2: Using `new`
+
+```java
+String str2 = new String("Omm");
+```
+
+* Always creates a **new object in heap**
+* Even if `"Omm"` already exists
+
+---
+
+## 🔹 3. Memory visualization
+
+### Step 1:
+
+```java
+String str1 = "Omm";
+```
+
+Memory:
+
+```
+String Pool:
+"Omm"
+
+str1 → "Omm"
+```
+
+---
+
+### Step 2:
+
+```java
+str1 = "om";
+```
+
+Memory:
+
+```
+String Pool:
+"Omm"   "om"
+
+str1 → "om"
+```
+
+👉 `"Omm"` is still there
+👉 Nothing changed → that's why it's **immutable**
+
+---
+
+## 🔹 4. Important: concat() behavior
+
+```java
+String str1 = "Omm";
+str1.concat("Prakash");
+```
+
+❌ This does NOT change `str1`
+
+Because:
+
+```java
+str1 = str1.concat("Prakash");
+```
+
+👉 Now it works (new object assigned)
+
+---
+
+## 🔹 5. Why Java made String immutable?
+
+Very important for interviews 🔥
+
+### Reasons:
+
+1. **Security** (used in file paths, URLs, etc.)
+2. **Thread-safe** (no synchronization needed)
+3. **String Pool optimization**
+4. **HashCode caching** (used in HashMap)
+
+---
+
+## 🔹 6. Your code explained
+
+```java
+String str1 = "Omm";
+str1 = "om";
+System.out.println(str1);
+```
+
+👉 Output:
+
+```
+om
+```
+
+But internally:
+
+* `"Omm"` still exists
+* `"om"` is a new object
+* Only reference changed
+
+---
+
+## 🔹 Final takeaway (important)
+
+✔ String is immutable
+✔ You never modify a string — you create a new one
+✔ `=` changes reference, not the object
+
+---
+
+If you want, I can next show:
+👉 **String Pool vs Heap diagram (very clear for interviews)**
+👉 OR difference between `String`, `StringBuilder`, `StringBuffer` (super important)
+
+
+Good — now you're touching **`StringBuffer` internals**, which is a common interview trap.
+
+Let’s walk through your exact code step by step 👇
+
+```java
+StringBuffer sb3 = new StringBuffer("Test two");
+System.out.println(sb3.capacity());
+System.out.println(sb3.length());
+
+sb3.setLength(30);
+
+System.out.println(sb3.capacity());
+System.out.println(sb3.length());
+```
+
+---
+
+## 🔹 1. Initial creation
+
+```java
+StringBuffer sb3 = new StringBuffer("Test two");
+```
+
+👉 `"Test two"` has **8 characters**
+
+### Important rule:
+
+> Capacity = `length + 16`
+
+So:
+
+```text
+capacity = 8 + 16 = 24
+length = 8
+```
+
+### Output:
+
+```text
+24
+8
+```
+
+---
+
+## 🔹 2. After `setLength(30)`
+
+```java
+sb3.setLength(30);
+```
+
+Now you're forcing length to 30.
+
+### What happens internally?
+
+* Old capacity = 24
+* Required length = 30 ❌ (exceeds capacity)
+
+👉 So JVM increases capacity using formula:
+
+> New capacity = `(oldCapacity * 2) + 2`
+
+So:
+
+```text
+(24 * 2) + 2 = 50
+```
+
+### Now:
+
+```text
+capacity = 50
+length = 30
+```
+
+---
+
+## 🔹 3. Final output
+
+```text
+24
+8
+50
+30
+```
+
+---
+
+## 🔹 4. Hidden behavior (VERY important)
+
+After `setLength(30)`:
+
+* First 8 chars = `"Test two"`
+* Remaining positions (9–30) = filled with **`\u0000` (null characters)**
+
+So internally it looks like:
+
+```text
+"Test two\u0000\u0000\u0000..."
+```
+
+---
+
+## 🔹 5. Key interview takeaways 🔥
+
+✔ `StringBuffer` is **mutable**
+✔ Default extra capacity = **16**
+✔ `setLength()` can:
+
+* Increase length → fills with null chars
+* Decrease length → truncates
+
+✔ Capacity grows using:
+
+```text
+(newCapacity = oldCapacity * 2 + 2)
+```
+
+---
+
+## 🔹 6. Quick comparison
+
+| Feature     | String      | StringBuffer  |
+| ----------- | ----------- | ------------- |
+| Mutability  | ❌ Immutable | ✅ Mutable     |
+| Thread-safe | ❌ No        | ✅ Yes         |
+| Performance | Faster read | Slower (sync) |
+
+---
+
+If you want next level clarity, I can show:
+👉 **Memory diagram of StringBuffer resizing**
+👉 OR difference between `StringBuffer` vs `StringBuilder` (very commonly asked)
